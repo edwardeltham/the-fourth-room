@@ -13,6 +13,8 @@
   Fields:
     title        Name of the event (required)
     date         The day, written as "YYYY-MM-DD", for example "2026-11-15" (required)
+    until        For an event that runs over several days: the last day, "YYYY-MM-DD"
+                 (optional). It stays listed as upcoming until that day.
     start, end   Times, for example "6:00 PM" and "8:00 PM" (optional)
     description  One or two sentences about it (required)
     price        For example "Free" or "₹500" (optional)
@@ -46,6 +48,19 @@
 */
 
 window.FOURTH_ROOM_EVENTS = [
+
+  {
+    title: "The Moon, with bun butter jam: telescope evenings",
+    date: "2026-12-22",
+    until: "2026-12-27",
+    start: "6:00 PM",
+    description: "Have you ever seen the Moon through a telescope? Not a photo, not a reel: the real one, craters and all. Bring your kids, family and friends for an evening of sky gazing and games, with tea and bun butter jam. Every evening at 6 PM, gates open 5:45 PM.",
+    price: "Tickets from ₹300",
+    host: "The Fourth Room",
+    link: "https://link.district.in/DSTRKT/dn27xtd4",
+    linkText: "Book tickets",
+    image: "img/events/moon-telescope-bun-butter-jam.jpg"
+  },
 
   {
     title: "Kadhaipoma: a listening circle for women",
