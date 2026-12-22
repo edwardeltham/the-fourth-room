@@ -216,6 +216,7 @@ footer img { width: 120px; height: auto; display: block; }
 .past-grid .event > .event-posters { grid-column: 1 / -1; }
 .event-date { width: 76px; text-align: center; background: var(--nc); color: #111113; padding: 10px 0 8px; align-self: start; }
 .event-date b { display: block; font-family: var(--display); font-weight: 400; font-size: 40px; line-height: 1; }
+.event-date i { display: block; font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 2px; }
 .event-date span { font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
 .event-body { min-width: 0; display: grid; gap: 10px; justify-items: start; }
 .event h3 { font-size: clamp(26px, 3.2vw, 38px); }

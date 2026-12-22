@@ -3,8 +3,11 @@ const renderEvents = () => {
   const events = (window.FOURTH_ROOM_EVENTS || []).filter(e => e && e.title && /^\d{4}-\d{2}-\d{2}$/.test(e.date || ""));
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const day = e => new Date(e.date + "T00:00:00");
-  const upcoming = events.filter(e => day(e) >= today).sort((a, b) => day(a) - day(b));
-  const past = events.filter(e => day(e) < today).sort((a, b) => day(b) - day(a));
+  // An event that runs over several days has "until": it stays upcoming until its last day
+  const hasUntil = e => /^\d{4}-\d{2}-\d{2}$/.test(e.until || "") && e.until > e.date;
+  const lastDay = e => hasUntil(e) ? new Date(e.until + "T00:00:00") : day(e);
+  const upcoming = events.filter(e => lastDay(e) >= today).sort((a, b) => lastDay(a) - lastDay(b));
+  const past = events.filter(e => lastDay(e) < today).sort((a, b) => lastDay(b) - lastDay(a));
   const neons = ["--neon-pink", "--neon-lime", "--neon-cyan", "--neon-orange", "--neon-violet"];
   const base = document.querySelector('link[rel="canonical"]')?.href.replace(/events\.html$/, "") || location.href.replace(/[^/]*$/, "");
 
@@ -21,19 +24,22 @@ const renderEvents = () => {
   // An event can have one "image" or several "images"; the first one is shown large
   const images = e => (Array.isArray(e.images) ? e.images : [e.image]).map(safeUrl).filter(Boolean);
   const when = e => {
-    const d = day(e).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const fmt = { weekday: "long", day: "numeric", month: "long", year: "numeric" };
+    const d = hasUntil(e)
+      ? (day(e) > today ? `${day(e).toLocaleDateString("en-IN", { day: "numeric", month: "long" })} to ` : "Every evening till ") + lastDay(e).toLocaleDateString("en-IN", fmt)
+      : day(e).toLocaleDateString("en-IN", fmt);
     return [d, [e.start, e.end].filter(Boolean).join(" – ")].filter(Boolean).join(" · ");
   };
 
   const card = (e, i, isPast) => {
-    const d = day(e);
+    const d = hasUntil(e) ? lastDay(e) : day(e);
     const imgs = images(e), link = safeUrl(e.link), qr = safeUrl(e.qr);
     const alt = `Poster for ${esc(e.title)} at The Fourth Room`;
     const thumbs = imgs.length > 1 ? `<div class="event-thumbs">${imgs.map((u, n) =>
       `<button type="button" data-src="${esc(u)}" aria-label="Show poster ${n + 1} of ${imgs.length}" aria-pressed="${!n}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div>` : "";
     return `<article class="event${isPast ? " past" : ""}" style="--nc:var(${neons[i % neons.length]})">
       ${imgs.length ? `<div class="event-posters"><img src="${esc(imgs[0])}" alt="${alt}" loading="lazy">${thumbs}</div>` : ""}
-      <div class="event-date" aria-hidden="true"><b>${d.getDate()}</b><span>${d.toLocaleDateString("en-IN", { month: "short" })}</span></div>
+      <div class="event-date" aria-hidden="true">${hasUntil(e) ? "<i>till</i>" : ""}<b>${d.getDate()}</b><span>${d.toLocaleDateString("en-IN", { month: "short" })}</span></div>
       <div class="event-body">
         <h3>${esc(e.title)}</h3>
         <p class="meta">${esc(when(e))}</p>
@@ -69,7 +75,7 @@ const renderEvents = () => {
         addressRegion: "Tamil Nadu", postalCode: "600041", addressCountry: "IN" } },
       organizer: { "@type": "Organization", name: e.host || "The Fourth Room", url: base }
     };
-    const end = iso(e.date, e.end); if (end) o.endDate = end;
+    const end = hasUntil(e) ? (iso(e.until, e.end) || e.until) : iso(e.date, e.end); if (end) o.endDate = end;
     const imgs = images(e); if (imgs.length) o.image = imgs.map(u => new URL(u, base).href);
     if (e.price) {
       const n = String(e.price).replace(/[^\d.]/g, "");

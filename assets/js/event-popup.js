@@ -31,10 +31,13 @@
   const show = () => {
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const day = e => new Date(e.date + "T00:00:00");
-    // The soonest event from today on, skipping any marked popup: false
+    // Events that run over several days ("until") count until their last day
+    const hasUntil = e => /^\d{4}-\d{2}-\d{2}$/.test(e.until || "") && e.until > e.date;
+    const lastDay = e => hasUntil(e) ? new Date(e.until + "T00:00:00") : day(e);
+    // The soonest event still on from today, skipping any marked popup: false
     const e = (window.FOURTH_ROOM_EVENTS || [])
-      .filter(e => e && e.title && e.popup !== false && /^\d{4}-\d{2}-\d{2}$/.test(e.date || "") && day(e) >= today)
-      .sort((a, b) => day(a) - day(b))[0];
+      .filter(e => e && e.title && e.popup !== false && /^\d{4}-\d{2}-\d{2}$/.test(e.date || "") && lastDay(e) >= today)
+      .sort((a, b) => Math.max(day(a), today) - Math.max(day(b), today))[0];
     if (!e || !window.HTMLDialogElement) return;
 
     const key = "fourthroom-popup-seen:" + e.date + ":" + e.title;
@@ -45,8 +48,10 @@
     const safeUrl = u => /^(https?:\/\/|img\/|mailto:)/.test(u || "") ? u : "";
     const poster = safeUrl((Array.isArray(e.images) ? e.images : [e.image])[0]);
     const link = safeUrl(e.link) || "events.html";
-    const date = day(e).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
-    const time = [e.start, e.end].filter(Boolean).join(" – ");
+    const long = d => d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+    const date = !hasUntil(e) ? long(day(e))
+      : (day(e) > today ? day(e).toLocaleDateString("en-IN", { day: "numeric", month: "long" }) + " to " : "Till ") + long(lastDay(e));
+    const time = (hasUntil(e) ? "Every evening, " : "") + [e.start, e.end].filter(Boolean).join(" – ");
     const meta = [e.price, e.host && "Hosted by " + e.host].filter(Boolean).join(" · ");
 
     const st = document.createElement("style"); st.textContent = STYLE; document.head.appendChild(st);
