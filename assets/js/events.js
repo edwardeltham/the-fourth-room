@@ -31,9 +31,17 @@ const renderEvents = () => {
     return [d, [e.start, e.end].filter(Boolean).join(" – ")].filter(Boolean).join(" · ");
   };
 
+  // An Instagram reel about the event, shown in the card ("video" field)
+  const reel = u => {
+    const m = String(u || "").match(/instagram\.com\/(?:[^\/]+\/)?(reels?|p|tv)\/([\w-]+)/);
+    if (!m) return "";
+    const url = `https://www.instagram.com/${m[1] === "reels" ? "reel" : m[1]}/${m[2]}/`;
+    return `<div class="event-reel"><blockquote class="instagram-media" data-instgrm-permalink="${url}" data-instgrm-version="14"><a href="${url}" rel="noopener">Watch the video on Instagram</a></blockquote></div>`;
+  };
+
   const card = (e, i, isPast) => {
     const d = hasUntil(e) ? lastDay(e) : day(e);
-    const imgs = images(e), link = safeUrl(e.link), qr = safeUrl(e.qr);
+    const imgs = images(e), link = safeUrl(e.link), qr = safeUrl(e.qr), more = safeUrl(e.moreLink);
     const alt = `Poster for ${esc(e.title)} at The Fourth Room`;
     const thumbs = imgs.length > 1 ? `<div class="event-thumbs">${imgs.map((u, n) =>
       `<button type="button" data-src="${esc(u)}" aria-label="Show poster ${n + 1} of ${imgs.length}" aria-pressed="${!n}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div>` : "";
@@ -46,6 +54,8 @@ const renderEvents = () => {
         <p>${esc(e.description)}</p>
         <dl class="spec">${e.price ? `<dt>Price</dt><dd>${esc(e.price)}</dd>` : ""}${e.host ? `<dt>Host</dt><dd>${esc(e.host)}</dd>` : ""}</dl>
         ${!isPast && link ? `<a class="btn" href="${esc(link)}" rel="noopener">${esc(e.linkText || "Save a spot")}</a>` : ""}
+        ${!isPast && more ? `<a class="btn ghost" href="${esc(more)}" rel="noopener" target="_blank">${esc(e.moreText || "More info")}</a>` : ""}
+        ${reel(e.video)}
         ${!isPast && qr ? `<figure class="event-qr"><img src="${esc(qr)}" alt="QR code to register for ${esc(e.title)}" width="120" height="120" loading="lazy"><figcaption>Or scan to register</figcaption></figure>` : ""}
       </div>
     </article>`;
@@ -53,6 +63,9 @@ const renderEvents = () => {
 
   const up = document.getElementById("upcoming"), pa = document.getElementById("past");
   if (upcoming.length) up.innerHTML = upcoming.map((e, i) => card(e, i, false)).join("");
+  if (document.querySelector(".event-reel")) {
+    const ig = document.createElement("script"); ig.src = "https://www.instagram.com/embed.js"; ig.async = true; document.body.appendChild(ig);
+  }
   if (past.length) { pa.innerHTML = past.map((e, i) => card(e, i + 2, true)).join(""); document.getElementById("past-section").hidden = false; }
 
   // Tapping a small poster swaps it into the large spot
