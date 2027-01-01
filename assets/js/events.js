@@ -12,7 +12,7 @@ const renderEvents = () => {
   const base = document.querySelector('link[rel="canonical"]')?.href.replace(/events\.html$/, "") || location.href.replace(/[^/]*$/, "");
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const safeUrl = u => /^(https?:\/\/|img\/|mailto:)/.test(u || "") ? u : "";
+  const safeUrl = u => /^(https?:\/\/|img\/|blog\/|mailto:)/.test(u || "") ? u : "";
   // "4:00 PM" on 2026-11-14 -> "2026-11-14T16:00:00+05:30" (Chennai time), for search engines
   const iso = (date, t) => {
     const m = /^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i.exec(String(t || "").trim());
@@ -41,7 +41,7 @@ const renderEvents = () => {
 
   const card = (e, i, isPast) => {
     const d = hasUntil(e) ? lastDay(e) : day(e);
-    const imgs = images(e), link = safeUrl(e.link), qr = safeUrl(e.qr), more = safeUrl(e.moreLink);
+    const imgs = images(e), link = safeUrl(e.link), qr = safeUrl(e.qr), more = safeUrl(e.moreLink), read = safeUrl(e.readLink);
     const alt = `Poster for ${esc(e.title)} at The Fourth Room`;
     const thumbs = imgs.length > 1 ? `<div class="event-thumbs">${imgs.map((u, n) =>
       `<button type="button" data-src="${esc(u)}" aria-label="Show poster ${n + 1} of ${imgs.length}" aria-pressed="${!n}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div>` : "";
@@ -55,6 +55,7 @@ const renderEvents = () => {
         <dl class="spec">${e.price ? `<dt>Price</dt><dd>${esc(e.price)}</dd>` : ""}${e.host ? `<dt>Host</dt><dd>${esc(e.host)}</dd>` : ""}</dl>
         ${!isPast && link ? `<a class="btn" href="${esc(link)}" rel="noopener">${esc(e.linkText || "Save a spot")}</a>` : ""}
         ${!isPast && more ? `<a class="btn ghost" href="${esc(more)}" rel="noopener" target="_blank">${esc(e.moreText || "More info")}</a>` : ""}
+        ${read ? `<p class="event-read"><a href="${esc(read)}">${esc(e.readText || "Read more")}</a></p>` : ""}
         ${reel(e.video)}
         ${!isPast && qr ? `<figure class="event-qr"><img src="${esc(qr)}" alt="QR code to register for ${esc(e.title)}" width="120" height="120" loading="lazy"><figcaption>Or scan to register</figcaption></figure>` : ""}
       </div>

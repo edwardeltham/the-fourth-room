@@ -344,3 +344,5 @@ section:nth-of-type(5n+5) .label { --lc: var(--neon-violet); }
 .event-reel { max-width: 360px; margin: 14px 0 4px; }
 .event-reel .instagram-media { width: 100% !important; min-width: 0 !important; max-width: 100% !important; margin: 0 !important; }
 .event .btn.ghost { margin-left: 6px; }
+.event-read { margin-top: 14px; font-weight: 600; }
+.event-read a { text-decoration-color: var(--neon-lime); text-decoration-thickness: 3px; text-underline-offset: 5px; }
