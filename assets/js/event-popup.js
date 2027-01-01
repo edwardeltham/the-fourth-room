@@ -48,6 +48,7 @@
     const safeUrl = u => /^(https?:\/\/|img\/|mailto:)/.test(u || "") ? u : "";
     const poster = safeUrl((Array.isArray(e.images) ? e.images : [e.image])[0]);
     const link = safeUrl(e.link) || "events.html";
+    const more = safeUrl(e.moreLink);
     const long = d => d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
     const date = !hasUntil(e) ? long(day(e))
       : (day(e) > today ? day(e).toLocaleDateString("en-IN", { day: "numeric", month: "long" }) + " to " : "Till ") + long(lastDay(e));
@@ -68,7 +69,7 @@
           ${meta ? `<p class="ev-pop-meta">${esc(meta)}</p>` : ""}
           <div class="ev-pop-actions">
             <a class="btn" href="${esc(link)}" rel="noopener">${esc(e.linkText || "Register now")}</a>
-            <a class="btn ghost" href="events.html">More details</a>
+            ${more ? `<a class="btn ghost" href="${esc(more)}" rel="noopener" target="_blank">${esc(e.moreText || "More info")}</a>` : `<a class="btn ghost" href="events.html">More details</a>`}
           </div>
         </div>
       </div>`;
